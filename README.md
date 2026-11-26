@@ -473,6 +473,16 @@ allows you to send emails.
 
 When you submit messages for delivery, Mailgun places them in a message queue.
 
+The synchronous `createMessages()` client returns typed results and reports request failures using SDK types.
+
+```java
+MailgunMessages messages = MailgunClient.config(PRIVATE_API_KEY).createMessages();
+MessageResponse response = messages.sendMessage(DOMAIN, message);
+```
+
+Catch `com.mailgun.exception.MailgunApiException` to inspect the available HTTP status, headers, and response body.
+The `MailgunMessagesApi` setup below is also available for asynchronous calls and raw Feign responses.
+
 #### Set up MailgunMessagesApi
 ```java
         MailgunMessagesApi mailgunMessagesApi = MailgunClient.config(PRIVATE_API_KEY)

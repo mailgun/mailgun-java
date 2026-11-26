@@ -2,6 +2,7 @@ package com.mailgun.client;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mailgun.api.MailgunApi;
+import com.mailgun.api.v3.MailgunMessagesApi;
 import com.mailgun.enums.MailgunRegion;
 import com.mailgun.form.FormEncoder;
 import com.mailgun.util.ConsoleLogger;
@@ -352,6 +353,15 @@ public class MailgunClient {
         public MailgunClientBuilder options(Request.Options options) {
             this.options = options;
             return this;
+        }
+
+        /**
+         * Create a synchronous Messages client that reports failures using SDK types.
+         *
+         * @return Messages client with this builder's configuration
+         */
+        public MailgunMessages createMessages() {
+            return new MailgunMessages(createApi(MailgunMessagesApi.class));
         }
 
         public <T extends MailgunApi> T createApi(Class<T> apiType) {

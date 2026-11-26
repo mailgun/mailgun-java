@@ -3,6 +3,7 @@ package com.mailgun.api.v3;
 import java.util.concurrent.CompletableFuture;
 
 import com.mailgun.api.MailgunApi;
+import com.mailgun.client.MailgunMessages;
 import com.mailgun.model.ResponseWithMessage;
 import com.mailgun.model.message.MailgunMimeMessage;
 import com.mailgun.model.message.Message;
@@ -39,7 +40,9 @@ public interface MailgunMessagesApi extends MailgunApi {
      * @param storageKey  Storage key from the event ({@code storage_key})
      * @return {@link StoreMessageResponse}
      * @throws FeignException on HTTP 400, 404, etc.; decode error JSON as {@link ResponseWithMessage}
+     * @deprecated Use {@link MailgunMessages#getStoredMessage(String, String)}.
      */
+    @Deprecated
     @RequestLine("GET /domains/{domain}/messages/{storageKey}")
     StoreMessageResponse getStoredMessage(@Param("domain") String domain, @Param("storageKey") String storageKey);
 
@@ -56,7 +59,9 @@ public interface MailgunMessagesApi extends MailgunApi {
      * @param message {@link Message}
      * @return {@link MessageResponse}
      * @throws FeignException on HTTP 400, 429, 500, etc.; response JSON is {@code {"message":"..."}} and can be decoded as {@link ResponseWithMessage}
+     * @deprecated Use {@link MailgunMessages#sendMessage(String, Message)}.
      */
+    @Deprecated
     @Headers("Content-Type: multipart/form-data")
     @RequestLine("POST /{domain}/messages")
     MessageResponse sendMessage(@Param("domain") String domain, Message message);
@@ -122,7 +127,9 @@ public interface MailgunMessagesApi extends MailgunApi {
      * @param message {@link MailgunMimeMessage}
      * @return {@link MessageResponse}
      * @throws FeignException on HTTP 400, 429, 500, etc.; response JSON is {@code {"message":"..."}} and can be decoded as {@link ResponseWithMessage}
+     * @deprecated Use {@link MailgunMessages#sendMIMEMessage(String, MailgunMimeMessage)}.
      */
+    @Deprecated
     @Headers("Content-Type: multipart/form-data")
     @RequestLine("POST /{domain}/messages.mime")
     MessageResponse sendMIMEMessage(@Param("domain") String domain, MailgunMimeMessage message);
@@ -172,7 +179,9 @@ public interface MailgunMessagesApi extends MailgunApi {
      * @param domain Name of the domain
      * @return {@link SendingQueuesResponse}
      * @see <a href="https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/messages/get-v3-domains--name--sending-queues">Get messages queue status</a>
+     * @deprecated Use {@link MailgunMessages#getSendingQueues(String)}.
      */
+    @Deprecated
     @RequestLine("GET /domains/{domain}/sending_queues")
     SendingQueuesResponse getSendingQueues(@Param("domain") String domain);
 
@@ -196,7 +205,9 @@ public interface MailgunMessagesApi extends MailgunApi {
      * @param domain Name of the domain
      * @return {@link ResponseWithMessage}
      * @see <a href="https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/messages/delete-v3--domain-name--envelopes">Delete scheduled and undelivered mail</a>
+     * @deprecated Use {@link MailgunMessages#deleteEnvelopes(String)}.
      */
+    @Deprecated
     @RequestLine("DELETE /{domain}/envelopes")
     ResponseWithMessage deleteEnvelopes(@Param("domain") String domain);
 
