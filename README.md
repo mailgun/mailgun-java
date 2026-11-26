@@ -2167,22 +2167,24 @@ More examples - [MailgunSeedListIntegrationTest](https://github.com/mailgun/mail
 
 ## Testing
 
-*WARNING* - running the tests will cost you money!
+Run unit and mocked HTTP tests:
 
-To run the tests, various environment variables must be set:
+```bash
+mvn verify
+```
+
+Use `mvn verify -Pno-coverage` to run the tests with JaCoCo disabled.
+
+Live integration tests can send email and incur Mailgun charges. Set these environment variables before running them:
 * `PRIVATE_API_KEY` To view your primary account API key in the Mailgun dashboard, click on Settings on the left-hand nav in the Mailgun dashboard and then API Keys and click on the eye icon next to [API_KEYS][api_keys].
 * `MAIN_DOMAIN` is the domain name - this is a value registered in the Mailgun admin interface or using MailgunDomainsApi.class.
 * `EMAIL_FROM` is the email address used in various sending tests.
 * `EMAIL_TO` is the email address used in various sending tests.
 
-Run tests, including integration tests:
-```java
-        mvn verify -Pintegration-test
-```
+Run unit tests and include the live integration test suite:
 
-Run tests, excluding integration tests:
-```java
-        mvn verify
+```bash
+mvn verify -Pintegration-test
 ```
 
 

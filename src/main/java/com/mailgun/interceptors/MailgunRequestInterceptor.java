@@ -10,9 +10,7 @@ import feign.RequestTemplate;
 import feign.form.FormProperty;
 
 /**
- * <h3>
- * Implementation of the {@link RequestInterceptor}
- * </h3>
+ * Implementation of {@link RequestInterceptor} for Mailgun requests.
  * <p>
  * for a creating:
  * </p>

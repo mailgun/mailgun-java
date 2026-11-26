@@ -82,7 +82,7 @@ public class User {
     @JsonProperty("migration_status")
     String migrationStatus;
 
-    /** Return the documented user role, while {@link #getRole()} preserves any unknown raw value. */
+    /** Return the documented user role, while {@code getRole()} preserves any unknown raw value. */
     public Optional<UserRole> getRoleEnum() {
         return EnumWithValue.fromValue(UserRole.class, role);
     }

@@ -56,12 +56,12 @@ public class ApiKey {
     @ToString.Exclude
     String secret;
 
-    /** Return the documented key kind, while {@link #getKind()} preserves any unknown raw value. */
+    /** Return the documented key kind, while {@code getKind()} preserves any unknown raw value. */
     public Optional<ApiKeyKind> getKindEnum() {
         return EnumWithValue.fromValue(ApiKeyKind.class, kind);
     }
 
-    /** Return the documented key role, while {@link #getRole()} preserves any unknown raw value. */
+    /** Return the documented key role, while {@code getRole()} preserves any unknown raw value. */
     public Optional<ApiKeyRole> getRoleEnum() {
         return EnumWithValue.fromValue(ApiKeyRole.class, role);
     }

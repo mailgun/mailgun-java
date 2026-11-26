@@ -40,7 +40,7 @@ public class Subaccount {
 
     SubaccountFeatures features;
 
-    /** Return the documented status, while {@link #getStatus()} preserves any unknown raw value. */
+    /** Return the documented status, while {@code getStatus()} preserves any unknown raw value. */
     public Optional<SubaccountStatus> getStatusEnum() {
         return EnumWithValue.fromValue(SubaccountStatus.class, status);
     }
