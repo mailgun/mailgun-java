@@ -1,13 +1,12 @@
 package com.mailgun.model.webhooks;
 
+import com.mailgun.util.StringUtil;
 import feign.form.FormProperty;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Singular;
 import lombok.ToString;
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
 
 import java.util.Set;
 
@@ -54,10 +53,10 @@ public class DomainWebhooksV4Request {
 
         @Override
         public DomainWebhooksV4Request build() {
-            if (StringUtils.isBlank(super.url)) {
+            if (StringUtil.isBlank(super.url)) {
                 throw new IllegalArgumentException(String.format(FIELD_CANNOT_BE_NULL_OR_EMPTY, "url"));
             }
-            if (CollectionUtils.isEmpty(super.eventTypes)) {
+            if (super.eventTypes == null || super.eventTypes.isEmpty()) {
                 throw new IllegalArgumentException(String.format(FIELD_CANNOT_BE_NULL_OR_EMPTY, "event_types"));
             }
             return super.build();

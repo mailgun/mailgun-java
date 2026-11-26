@@ -2,8 +2,6 @@ package com.mailgun.util;
 
 import java.lang.reflect.Method;
 
-import org.apache.commons.lang3.StringUtils;
-
 import com.mailgun.api.MailgunApi;
 import com.mailgun.enums.ApiVersion;
 import lombok.SneakyThrows;
@@ -26,7 +24,7 @@ public class MailgunApiUtil {
     }
 
     private String getFullUrl(String baseUrl, String apiVersion) {
-        return (StringUtils.endsWith(baseUrl, "/") ? baseUrl + apiVersion : baseUrl + "/" + apiVersion);
+        return baseUrl != null && baseUrl.endsWith("/") ? baseUrl + apiVersion : baseUrl + "/" + apiVersion;
     }
 
 }

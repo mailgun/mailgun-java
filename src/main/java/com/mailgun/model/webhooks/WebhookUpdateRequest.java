@@ -1,13 +1,12 @@
 package com.mailgun.model.webhooks;
 
+import com.mailgun.util.StringUtil;
 import feign.form.FormProperty;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Singular;
 import lombok.ToString;
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
 
 import java.util.Set;
 
@@ -43,12 +42,12 @@ public class WebhookUpdateRequest {
     private static class CustomWebhookUpdateRequestBuilder extends WebhookUpdateRequestBuilder {
 
         public WebhookUpdateRequest build() {
-            if (CollectionUtils.isEmpty(super.urls)) {
+            if (super.urls == null || super.urls.isEmpty()) {
                 throw new IllegalArgumentException(String.format(FIELD_CANNOT_BE_NULL_OR_EMPTY, "url(s)"));
             }
 
             super.urls.stream()
-                    .filter(StringUtils::isNotBlank)
+                    .filter(StringUtil::isNotBlank)
                     .findFirst()
                     .orElseThrow(() -> new IllegalArgumentException(String.format(FIELD_CANNOT_BE_NULL_OR_EMPTY, "url(s)")));
 

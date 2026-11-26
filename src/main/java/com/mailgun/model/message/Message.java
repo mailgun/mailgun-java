@@ -6,12 +6,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import com.mailgun.form.CustomProperties;
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang3.StringUtils;
-
 import com.mailgun.enums.YesNo;
 import com.mailgun.enums.YesNoHtml;
+import com.mailgun.form.CustomProperties;
 import com.mailgun.util.CollectionUtil;
 import com.mailgun.util.DateTimeUtil;
 import com.mailgun.util.StringUtil;
@@ -388,37 +385,41 @@ public class Message {
     private static class CustomMessageBuilder extends MessageBuilder {
 
         public Message build() {
-            if (StringUtils.isBlank(super.from) && StringUtils.isBlank(super.template)) {
+            if (StringUtil.isBlank(super.from) && StringUtil.isBlank(super.template)) {
                 throw new IllegalArgumentException(String.format(FIELD_CANNOT_BE_NULL_OR_EMPTY, "from"));
             }
 
-            if (CollectionUtils.isEmpty(super.to)) {
+            if (super.to == null || super.to.isEmpty()) {
                 throw new IllegalArgumentException(String.format(FIELD_CANNOT_BE_NULL_OR_EMPTY, "to"));
             }
 
             super.to.stream()
-                    .filter(StringUtils::isNotBlank)
+                    .filter(StringUtil::isNotBlank)
                     .findFirst()
                     .orElseThrow(() -> new IllegalArgumentException(String.format(FIELD_CANNOT_BE_NULL_OR_EMPTY, "to")));
 
-            if (CollectionUtils.isNotEmpty(super.attachment) && CollectionUtils.isNotEmpty(super.formData)) {
+            if (hasAttachments(super.attachment) && hasAttachments(super.formData)) {
                 throw new IllegalArgumentException("You cannot use 'attachment' and 'formData' together");
             }
 
-            if (CollectionUtils.isNotEmpty(super.inline) && CollectionUtils.isNotEmpty(super.inlineFormData)) {
+            if (hasAttachments(super.inline) && hasAttachments(super.inlineFormData)) {
                 throw new IllegalArgumentException("You cannot use 'inline' and 'inlineFormData' together");
             }
 
-            boolean hasBody = StringUtils.isNotBlank(super.text)
-                || StringUtils.isNotBlank(super.html)
-                || StringUtils.isNotBlank(super.ampHtml)
-                || StringUtils.isNotBlank(super.template);
+            boolean hasBody = StringUtil.isNotBlank(super.text)
+                || StringUtil.isNotBlank(super.html)
+                || StringUtil.isNotBlank(super.ampHtml)
+                || StringUtil.isNotBlank(super.template);
             if (!hasBody) {
                 throw new IllegalArgumentException(
                     "At least one of 'text', 'html', 'amp-html', or 'template' must be provided");
             }
 
             return super.build();
+        }
+
+        private boolean hasAttachments(Set<?> attachments) {
+            return attachments != null && !attachments.isEmpty();
         }
     }
 

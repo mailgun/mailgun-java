@@ -8,6 +8,14 @@ import lombok.extern.slf4j.Slf4j;
 @UtilityClass
 public class StringUtil {
 
+    public boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+
+    public boolean isNotBlank(String value) {
+        return !isBlank(value);
+    }
+
     /**
      * <p>
      * Method that can be used to serialize any Java value as a String.

@@ -7,6 +7,11 @@ import static org.junit.jupiter.api.Assertions.*;
 class EmailUtilTest {
 
     @Test
+    void nameWithEmail_withUnicodeWhitespace_returnsEmailOnly() {
+        assertEquals("foo@bar.com", EmailUtil.nameWithEmail("\u2003\t", "foo@bar.com"));
+    }
+
+    @Test
     void nameWithEmail_withNameAndEmail_returnsFormattedString() {
         // Arrange
         String name = "John Doe";

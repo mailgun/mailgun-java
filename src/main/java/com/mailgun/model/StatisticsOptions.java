@@ -10,7 +10,6 @@ import lombok.Builder;
 import lombok.NonNull;
 import lombok.Value;
 import lombok.extern.jackson.Jacksonized;
-import org.apache.commons.lang3.Validate;
 
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -185,7 +184,9 @@ public class StatisticsOptions {
          * @see <a href="https://documentation.mailgun.com/en/latest/api-stats.html#duration">Duration</a>
          */
         public StatisticsOptions.StatisticsOptionsBuilder duration(int timeValue, Duration duration) {
-            Validate.isTrue(timeValue > 0, DURATION_MUST_BE_GREATER_THAN_ZERO, timeValue);
+            if (timeValue <= 0) {
+                throw new IllegalArgumentException(String.format(DURATION_MUST_BE_GREATER_THAN_ZERO, timeValue));
+            }
             String durationValue = duration.getValue();
             this.duration = timeValue + durationValue;
             return this;

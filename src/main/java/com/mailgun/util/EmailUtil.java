@@ -1,7 +1,6 @@
 package com.mailgun.util;
 
 import lombok.experimental.UtilityClass;
-import org.apache.commons.lang3.StringUtils;
 
 @UtilityClass
 public class EmailUtil {
@@ -16,7 +15,7 @@ public class EmailUtil {
      * @return concatenated result
      */
     public static String nameWithEmail(String name, String email) {
-        return StringUtils.isBlank(name) ? email : name + " <" + email + ">";
+        return StringUtil.isBlank(name) ? email : name + " <" + email + ">";
     }
 
 }
