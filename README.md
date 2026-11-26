@@ -57,7 +57,7 @@ Changes to the SDK beginning with version 1.0.1 (June 2022) are tracked in [CHAN
 
 ### Requirements
 
-To run the SDK, you will need **Java 1.8+**.
+To run the SDK, you will need **Java 11 or later**.
 
 
 ### Install the SDK
