@@ -5,6 +5,18 @@ All _notable_ changes to this project will be documented in this file.
 The format is based on _[Keep a Changelog][keepachangelog]_, and this project
 adheres to _[Semantic Versioning][semver]_.
 
+## [2.5.0] (released: 2026-12-15)
+### Added
+- Added a synchronous Messages client and a top-level builder for configuring the Mailgun client.
+
+### Updated
+- Updated the Credentials, IP Allowlist, and User APIs.
+- Improved type safety in API models and clarified the Java 11 minimum requirement.
+
+### Security
+- Removed sensitive information from logs.
+- Upgraded commons-lang3 to 3.20.0 to address CVE-2025-48924 and moved it to test scope ([#59](https://github.com/mailgun/mailgun-java/issues/59)).
+
 ## [2.4.2] (released: 2026-07-31)
 ### Updated
 - Updated and sync Key API
@@ -138,6 +150,7 @@ adheres to _[Semantic Versioning][semver]_.
 - Import a list of complaints from CSV file API
 - Add Import a list of bounces from CSV file API
 
+[2.5.0]: https://github.com/mailgun/mailgun-java/compare/v2.4.2...v2.5.0
 [2.4.2]: https://github.com/mailgun/mailgun-java/compare/v2.4.1...v2.4.2
 [2.4.1]: https://github.com/mailgun/mailgun-java/compare/v2.4.0...v2.4.1
 [2.4]: https://github.com/mailgun/mailgun-java/compare/v2.3.0...v2.4.0
