@@ -330,6 +330,7 @@ More information:
     - [Update unsubscribe tracking settings](#Update-click-tracking-settings)
   - [IPs](#IPs)
     - [Set up MailgunIPsApi](#set-up-MailgunIPsApi)
+    - [Manage IP warmups](#manage-ip-warmups)
     - [Get all IPs](#Get-all-IPs)
     - [Get dedicated IPs](#Get-dedicated-IPs)
     - [Get specified IP](#Get-specified-IP)
@@ -934,6 +935,22 @@ allows you to access information regarding the IPs allocated to your Mailgun acc
         MailgunIPsApi mailgunIPsApi = MailgunClient.config(PRIVATE_API_KEY)
                 .createApi(MailgunIPsApi.class);
 ```
+
+#### Manage IP warmups
+
+Use `createIpWarmups()` to list active warmups and inspect their current stage.
+Call `listIpWarmups()` without arguments for the default page size.
+
+```java
+var warmups = MailgunClient.config(PRIVATE_API_KEY).createIpWarmups();
+IpWarmupsListQuery query = IpWarmupsListQuery.builder().limit("10").build();
+IpWarmupsListResponse active = warmups.listIpWarmups(query);
+IpWarmupDetails details = warmups.getIpWarmup(IP).getDetails();
+```
+
+To start a warmup, call `warmups.createIpWarmup(IP)`. To stop one, call
+`warmups.cancelIpWarmup(IP)`. Both return `ResponseWithMessage`.
+The client reports request failures through `MailgunApiException`.
 
 #### Get all IPs
 

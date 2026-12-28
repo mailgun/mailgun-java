@@ -3,6 +3,8 @@ package com.mailgun.api.v3;
 import com.mailgun.api.MailgunApi;
 import com.mailgun.api.WireMockBaseTest;
 import com.mailgun.client.MailgunClient;
+import com.mailgun.client.MailgunIpWarmups;
+import com.mailgun.exception.MailgunApiException;
 import com.mailgun.model.ResponseWithMessage;
 import com.mailgun.model.ipwarmups.IpWarmupDetailsResponse;
 import com.mailgun.model.ipwarmups.IpWarmupsListQuery;
@@ -25,6 +27,7 @@ import static com.mailgun.constants.TestConstants.TEST_API_KEY;
 import static com.mailgun.constants.TestConstants.TEST_IP_1;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class MailgunIpWarmupsApiTest extends WireMockBaseTest {
 
@@ -33,11 +36,13 @@ class MailgunIpWarmupsApiTest extends WireMockBaseTest {
     private static final String IP_WARMUP = IP_WARMUPS + "/" + TEST_IP_1;
 
     private MailgunIpWarmupsApi api;
+    private MailgunIpWarmups warmups;
 
     @BeforeEach
     void setUp() {
-        api = MailgunClient.config(wireMockServer.baseUrl(), TEST_API_KEY)
-                .createApi(MailgunIpWarmupsApi.class);
+        MailgunClient.MailgunClientBuilder builder = MailgunClient.config(wireMockServer.baseUrl(), TEST_API_KEY);
+        api = builder.createApi(MailgunIpWarmupsApi.class);
+        warmups = builder.createIpWarmups();
     }
 
     @Test
@@ -55,8 +60,9 @@ class MailgunIpWarmupsApiTest extends WireMockBaseTest {
                         .withHeader("Content-Type", "application/json")
                         .withBody(body)));
 
-        IpWarmupsListResponse result = api.listIpWarmups(
-                IpWarmupsListQuery.builder().page("next").limit("10").build());
+        IpWarmupsListQuery query = IpWarmupsListQuery.builder().page("next").limit("10").build();
+        IpWarmupsListResponse result = api.listIpWarmups(query);
+        assertEquals(result, warmups.listIpWarmups(query));
 
         assertEquals(1, result.getItems().size());
         assertEquals(TEST_IP_1, result.getItems().get(0).getIp());
@@ -73,6 +79,7 @@ class MailgunIpWarmupsApiTest extends WireMockBaseTest {
                         .withBody("{\"items\":[],\"paging\":{\"first\":\"first\"}}")));
 
         IpWarmupsListResponse result = api.listIpWarmups();
+        assertEquals(result, warmups.listIpWarmups());
 
         assertNotNull(result.getItems());
         assertEquals("first", result.getPaging().getFirst());
@@ -96,6 +103,7 @@ class MailgunIpWarmupsApiTest extends WireMockBaseTest {
                         .withBody(body)));
 
         IpWarmupDetailsResponse result = api.getIpWarmup(TEST_IP_1);
+        assertEquals(result, warmups.getIpWarmup(TEST_IP_1));
 
         assertEquals(2, result.getDetails().getStage());
         assertEquals(10000, result.getDetails().getStartVolume());
@@ -112,6 +120,7 @@ class MailgunIpWarmupsApiTest extends WireMockBaseTest {
                 .willReturn(successResponse()));
 
         ResponseWithMessage result = api.createIpWarmup(TEST_IP_1);
+        assertEquals(result, warmups.createIpWarmup(TEST_IP_1));
 
         assertEquals("success", result.getMessage());
     }
@@ -123,8 +132,23 @@ class MailgunIpWarmupsApiTest extends WireMockBaseTest {
                 .willReturn(successResponse()));
 
         ResponseWithMessage result = api.cancelIpWarmup(TEST_IP_1);
+        assertEquals(result, warmups.cancelIpWarmup(TEST_IP_1));
 
         assertEquals("success", result.getMessage());
+    }
+
+    @Test
+    void sdkClientReportsWarmupCreationFailure() {
+        String body = "{\"message\":\"Warmup already exists\"}";
+        stubFor(post(urlEqualTo(IP_WARMUP))
+                .withHeader("Authorization", equalTo(TestHeadersUtils.getExpectedAuthHeader()))
+                .willReturn(aResponse().withStatus(409).withBody(body)));
+
+        MailgunApiException error = assertThrows(MailgunApiException.class,
+                () -> warmups.createIpWarmup(TEST_IP_1));
+
+        assertEquals(409, error.getStatusCode().orElseThrow());
+        assertEquals(body, error.getResponseBody().orElseThrow());
     }
 
     private static com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder successResponse() {
