@@ -3,8 +3,10 @@ package com.mailgun.api.v3;
 import com.mailgun.api.MailgunApi;
 import com.mailgun.api.WireMockBaseTest;
 import com.mailgun.client.MailgunClient;
+import com.mailgun.client.MailgunEvents;
 import com.mailgun.enums.EventType;
 import com.mailgun.enums.Severity;
+import com.mailgun.exception.MailgunApiException;
 import com.mailgun.model.events.EventItem;
 import com.mailgun.model.events.EventsQueryOptions;
 import com.mailgun.model.events.EventsResponse;
@@ -21,6 +23,7 @@ import static com.mailgun.constants.TestConstants.TEST_API_KEY;
 import static com.mailgun.constants.TestConstants.TEST_DOMAIN;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MailgunEventsApiTest extends WireMockBaseTest {
@@ -28,11 +31,13 @@ class MailgunEventsApiTest extends WireMockBaseTest {
     private static final String EVENTS_PATH = "/" + MailgunApi.getApiVersion().getValue() + "/" + TEST_DOMAIN + "/events";
 
     private MailgunEventsApi api;
+    private MailgunEvents events;
 
     @BeforeEach
     void setUp() {
-        api = MailgunClient.config(wireMockServer.baseUrl(), TEST_API_KEY)
-                .createApi(MailgunEventsApi.class);
+        MailgunClient.MailgunClientBuilder builder = MailgunClient.config(wireMockServer.baseUrl(), TEST_API_KEY);
+        api = builder.createApi(MailgunEventsApi.class);
+        events = builder.createEvents();
     }
 
     @Test
@@ -47,6 +52,7 @@ class MailgunEventsApiTest extends WireMockBaseTest {
                         .withBody(body)));
 
         EventsResponse result = api.getAllEvents(TEST_DOMAIN);
+        assertEquals(result, events.getAllEvents(TEST_DOMAIN));
 
         assertNotNull(result);
         assertNotNull(result.getItems());
@@ -75,6 +81,7 @@ class MailgunEventsApiTest extends WireMockBaseTest {
                 .build();
 
         EventsResponse result = api.getEvents(TEST_DOMAIN, options);
+        assertEquals(result, events.getEvents(TEST_DOMAIN, options));
 
         assertNotNull(result);
         assertEquals(1, result.getItems().size());
@@ -106,6 +113,7 @@ class MailgunEventsApiTest extends WireMockBaseTest {
                 .build();
 
         EventsResponse result = api.getEvents(TEST_DOMAIN, options);
+        assertEquals(result, events.getEvents(TEST_DOMAIN, options));
 
         assertNotNull(result);
         assertEquals(1, result.getItems().size());
@@ -124,9 +132,26 @@ class MailgunEventsApiTest extends WireMockBaseTest {
                         .withBody(body)));
 
         EventsResponse result = api.getEvents(TEST_DOMAIN, pageId);
+        assertEquals(result, events.getEvents(TEST_DOMAIN, pageId));
 
         assertNotNull(result);
         assertTrue(result.getItems().isEmpty());
+    }
+
+    @Test
+    void sdkClientReportsEventRequestFailure() {
+        String body = "{\"message\":\"Invalid event filter\"}";
+        stubFor(get(urlPathEqualTo(EVENTS_PATH))
+                .withHeader("Authorization", equalTo(TestHeadersUtils.getExpectedAuthHeader()))
+                .withQueryParam("limit", equalTo("10"))
+                .willReturn(aResponse().withStatus(400).withBody(body)));
+
+        EventsQueryOptions options = EventsQueryOptions.builder().limit(10).build();
+        MailgunApiException error = assertThrows(MailgunApiException.class,
+                () -> events.getEvents(TEST_DOMAIN, options));
+
+        assertEquals(400, error.getStatusCode().orElseThrow());
+        assertEquals(body, error.getResponseBody().orElseThrow());
     }
 
     @Test
@@ -140,6 +165,7 @@ class MailgunEventsApiTest extends WireMockBaseTest {
                         .withBody(body)));
 
         EventsResponse result = api.getAllEvents(TEST_DOMAIN);
+        assertEquals(result, events.getAllEvents(TEST_DOMAIN));
 
         assertNotNull(result);
         EventItem item = result.getItems().get(0);
@@ -160,6 +186,7 @@ class MailgunEventsApiTest extends WireMockBaseTest {
                         .withBody(body)));
 
         EventsResponse result = api.getAllEvents(TEST_DOMAIN);
+        assertEquals(result, events.getAllEvents(TEST_DOMAIN));
 
         assertNotNull(result);
         EventItem item = result.getItems().get(0);

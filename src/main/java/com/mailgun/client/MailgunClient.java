@@ -2,6 +2,7 @@ package com.mailgun.client;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mailgun.api.MailgunApi;
+import com.mailgun.api.v3.MailgunEventsApi;
 import com.mailgun.api.v3.MailgunMessagesApi;
 import com.mailgun.api.v3.MailgunStoreMessagesApi;
 import com.mailgun.enums.MailgunRegion;
@@ -373,6 +374,13 @@ public class MailgunClient {
          */
         public MailgunStoredMessages createStoredMessages() {
             return new MailgunStoredMessages(createApiWithAbsoluteUrl(MailgunStoreMessagesApi.class));
+        }
+
+        /**
+         * @return synchronous Events client with this builder's configuration
+         */
+        public MailgunEvents createEvents() {
+            return new MailgunEvents(createApi(MailgunEventsApi.class));
         }
 
         public <T extends MailgunApi> T createApi(Class<T> apiType) {

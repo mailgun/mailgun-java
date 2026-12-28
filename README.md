@@ -988,6 +988,28 @@ Mailgun tracks every event that happens to your emails and makes this data avail
 
 [Mailgun Events documentation](https://documentation.mailgun.com/en/latest/api-events.html).
 
+Use `createEvents()` for synchronous requests. Each call returns one page.
+The client reports request failures through `MailgunApiException`.
+
+```java
+var events = MailgunClient.config(PRIVATE_API_KEY).createEvents();
+EventsResponse firstPage = events.getAllEvents(DOMAIN);
+
+EventsQueryOptions filters = EventsQueryOptions.builder()
+        .event(EventType.DELIVERED)
+        .limit(10)
+        .build();
+EventsResponse delivered = events.getEvents(DOMAIN, filters);
+
+if (delivered.getPaging() != null && delivered.getPaging().getNext() != null) {
+    String path = java.net.URI.create(delivered.getPaging().getNext()).getPath();
+    String pageId = path.substring(path.lastIndexOf('/') + 1);
+    EventsResponse nextPage = events.getEvents(DOMAIN, pageId);
+}
+```
+
+For raw Feign responses, use the interface below.
+
 #### Set up MailgunEventsApi
 ```java
         MailgunEventsApi mailgunEventsApi = MailgunClient.config(PRIVATE_API_KEY)
@@ -1014,7 +1036,7 @@ Get specified events that happen to your emails.
 
 #### Get Events next page
 
-Fetches the next page of log records, assuming that the previous request returned the <code>pageId</code>.
+Pass the page ID from the next page URL as shown above.
 ```java
         EventsResponse response = mailgunEventsApi.getEvents(DOMAIN, pageId);
 ``` 
