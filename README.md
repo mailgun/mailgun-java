@@ -314,6 +314,7 @@ More information:
     - [Resend email(s)](#resend-emails)
     - [Retrieve email](#retrieve-email)
   - [Domains](#domains)
+    - [Synchronous Domains client](#synchronous-domains-client)
     - [Set up MailgunDomainsApi](#Set-up-MailgunDomainsApi)
     - [Get Domains list](#Get-Domains-list)
     - [Get single Domains](#Get-single-Domains)
@@ -783,6 +784,29 @@ More examples - [MailgunStoreMessagesIntegrationTest](https://github.com/mailgun
 allows you to create, access, and validate domains programmatically. 
 
 [Mailgun Domains documentation](https://documentation.mailgun.com/en/latest/api-domains.html).
+
+#### Synchronous Domains client
+
+Use `createDomains()` to manage domains without selecting an API version for each call.
+The client uses v4 to list, retrieve, create, update and verify domains. It uses v3
+for deletion, SMTP credentials, connection settings, tracking and DKIM.
+
+```java
+var domains = MailgunClient.config(PRIVATE_API_KEY).createDomains();
+DomainsParametersFilter filter = DomainsParametersFilter.builder()
+        .state(DomainState.ACTIVE)
+        .limit(10)
+        .build();
+DomainListResponse activeDomains = domains.getDomainsList(filter);
+SingleDomainResponse domain = domains.getSingleDomain(DOMAIN);
+DomainTrackingResponse tracking = domains.getDomainTrackingSettings(DOMAIN);
+```
+
+Request failures are reported through `MailgunApiException`. For raw Feign responses
+or explicit version selection, use the
+[v3](src/main/java/com/mailgun/api/v3/MailgunDomainsApi.java) or
+[v4](src/main/java/com/mailgun/api/v4/MailgunDomainsApi.java) interface.
+The examples below use v3.
 
 #### Set up MailgunDomainsApi
 ```java

@@ -2,6 +2,7 @@ package com.mailgun.api.v3;
 
 import com.mailgun.api.WireMockBaseTest;
 import com.mailgun.client.MailgunClient;
+import com.mailgun.client.MailgunDomains;
 import com.mailgun.model.ResponseWithMessage;
 import com.mailgun.model.credentials.SmtpCredentialCreateRequest;
 import com.mailgun.model.credentials.SmtpCredentialDeleteResponse;
@@ -38,11 +39,13 @@ class MailgunCredentialsApiTest extends WireMockBaseTest {
     private static final String PASSWORD = "test-smtp-password";
 
     private MailgunDomainsApi api;
+    private MailgunDomains domains;
 
     @BeforeEach
     void setUp() {
-        api = MailgunClient.config(wireMockServer.baseUrl(), TEST_API_KEY)
-                .createApi(MailgunDomainsApi.class);
+        MailgunClient.MailgunClientBuilder builder = MailgunClient.config(wireMockServer.baseUrl(), TEST_API_KEY);
+        api = builder.createApi(MailgunDomainsApi.class);
+        domains = builder.createDomains();
     }
 
     @Test
@@ -55,6 +58,7 @@ class MailgunCredentialsApiTest extends WireMockBaseTest {
                         "\"size_bytes\":null}],\"total_count\":1}")));
 
         SmtpCredentialsListResponse result = api.getCredentials(TEST_DOMAIN);
+        assertEquals(result, domains.getCredentials(TEST_DOMAIN));
 
         assertEquals(1, result.getTotalCount());
         assertEquals(LOGIN, result.getItems().get(0).getMailbox());
@@ -71,8 +75,9 @@ class MailgunCredentialsApiTest extends WireMockBaseTest {
                 .withQueryParam("limit", equalTo("25"))
                 .willReturn(jsonResponse("{\"items\":[],\"total_count\":0}")));
 
-        SmtpCredentialsListResponse result = api.getCredentials(TEST_DOMAIN,
-                SmtpCredentialsListQuery.builder().skip(10).limit(25).build());
+        SmtpCredentialsListQuery request = SmtpCredentialsListQuery.builder().skip(10).limit(25).build();
+        SmtpCredentialsListResponse result = api.getCredentials(TEST_DOMAIN, request);
+        assertEquals(result, domains.getCredentials(TEST_DOMAIN, request));
 
         assertEquals(0, result.getTotalCount());
         assertEquals(0, result.getItems().size());
@@ -90,8 +95,9 @@ class MailgunCredentialsApiTest extends WireMockBaseTest {
                         "\"note\":\"Store this password securely\"," +
                         "\"credentials\":{\"" + LOGIN + "\":\"" + PASSWORD + "\"}}")));
 
-        SmtpCredentialOperationResponse result = api.createCredentials(TEST_DOMAIN,
-                SmtpCredentialCreateRequest.builder().login(LOGIN).system(false).build());
+        SmtpCredentialCreateRequest request = SmtpCredentialCreateRequest.builder().login(LOGIN).system(false).build();
+        SmtpCredentialOperationResponse result = api.createCredentials(TEST_DOMAIN, request);
+        assertEquals(result, domains.createCredentials(TEST_DOMAIN, request));
 
         assertEquals("Created 1 credentials pair(s)", result.getMessage());
         assertEquals("Store this password securely", result.getNote());
@@ -105,6 +111,7 @@ class MailgunCredentialsApiTest extends WireMockBaseTest {
                 .willReturn(jsonResponse("{\"message\":\"All domain credentials have been deleted\",\"count\":2}")));
 
         SmtpCredentialsDeleteResponse result = api.deleteAllCredentials(TEST_DOMAIN);
+        assertEquals(result, domains.deleteAllCredentials(TEST_DOMAIN));
 
         assertEquals("All domain credentials have been deleted", result.getMessage());
         assertEquals(2, result.getCount());
@@ -119,8 +126,9 @@ class MailgunCredentialsApiTest extends WireMockBaseTest {
                 .withRequestBody(containing(PASSWORD))
                 .willReturn(jsonResponse("{\"message\":\"Password changed\"}")));
 
-        SmtpCredentialOperationResponse result = api.updateCredentials(TEST_DOMAIN, LOGIN,
-                SmtpCredentialUpdateRequest.builder().password(PASSWORD).build());
+        SmtpCredentialUpdateRequest request = SmtpCredentialUpdateRequest.builder().password(PASSWORD).build();
+        SmtpCredentialOperationResponse result = api.updateCredentials(TEST_DOMAIN, LOGIN, request);
+        assertEquals(result, domains.updateCredentials(TEST_DOMAIN, LOGIN, request));
 
         assertEquals("Password changed", result.getMessage());
     }
@@ -133,6 +141,7 @@ class MailgunCredentialsApiTest extends WireMockBaseTest {
                         "\"spec\":\"" + LOGIN + "\"}")));
 
         SmtpCredentialDeleteResponse result = api.deleteCredential(TEST_DOMAIN, LOGIN);
+        assertEquals(result, domains.deleteCredential(TEST_DOMAIN, LOGIN));
 
         assertEquals("Credentials have been deleted", result.getMessage());
         assertEquals(LOGIN, result.getSpec());
@@ -152,10 +161,13 @@ class MailgunCredentialsApiTest extends WireMockBaseTest {
                 .withHeader("Authorization", equalTo(TestHeadersUtils.getExpectedAuthHeader()))
                 .willReturn(jsonResponse("{\"message\":\"Credentials have been deleted\"}")));
 
-        ResponseWithMessage created = api.createNewCredentials(TEST_DOMAIN,
-                DomainCredentials.builder().login(LOGIN).password(PASSWORD).build());
+        DomainCredentials request = DomainCredentials.builder().login(LOGIN).password(PASSWORD).build();
+        ResponseWithMessage created = api.createNewCredentials(TEST_DOMAIN, request);
+        assertEquals(created, domains.createNewCredentials(TEST_DOMAIN, request));
         ResponseWithMessage updated = api.updateCredentials(TEST_DOMAIN, LOGIN, PASSWORD);
+        assertEquals(updated, domains.updateCredentials(TEST_DOMAIN, LOGIN, PASSWORD));
         ResponseWithMessage deleted = api.deleteCredentials(TEST_DOMAIN, LOGIN);
+        assertEquals(deleted, domains.deleteCredentials(TEST_DOMAIN, LOGIN));
 
         assertEquals("Created 1 credentials pair(s)", created.getMessage());
         assertEquals("Password changed", updated.getMessage());

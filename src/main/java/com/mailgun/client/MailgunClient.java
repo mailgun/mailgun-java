@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mailgun.api.MailgunApi;
 import com.mailgun.api.v3.MailgunMessagesApi;
 import com.mailgun.api.v3.MailgunStoreMessagesApi;
+import com.mailgun.api.v4.MailgunDomainsApi;
 import com.mailgun.enums.MailgunRegion;
 import com.mailgun.form.FormEncoder;
 import com.mailgun.util.ConsoleLogger;
@@ -354,6 +355,14 @@ public class MailgunClient {
         public MailgunClientBuilder options(Request.Options options) {
             this.options = options;
             return this;
+        }
+
+        /**
+         * @return synchronous Domains client with this builder's configuration
+         */
+        public MailgunDomains createDomains() {
+            return new MailgunDomains(createApi(MailgunDomainsApi.class),
+                    createApi(com.mailgun.api.v3.MailgunDomainsApi.class));
         }
 
         /**
