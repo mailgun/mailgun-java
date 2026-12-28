@@ -45,7 +45,8 @@ The **Mailgun Java SDK** enables Java developers to work with [Mailgun API][api_
 - [Exception handling](#Exception-handling)
 
 - [Methods](#methods)
-
+  - [Additional API interfaces](#additional-api-interfaces)
+  - [Request examples](#request-examples)
 - [Testing](#testing)
 - [Contribute](#contribute)
 
@@ -290,6 +291,39 @@ More information:
 
 ## Methods
 
+### Additional API interfaces
+
+Use the version column to choose the import for `MailgunClient.config(PRIVATE_API_KEY).createApi(...)`.
+For example, `com.mailgun.api.v1.MailgunDynamicIpPoolsApi` lets you preview a domain,
+while `com.mailgun.api.v3.MailgunDynamicIpPoolsApi` lets you enroll it in a pool.
+Follow an interface link for the full list of methods and their parameter types.
+
+| Version | Interface | Example method |
+| --- | --- | --- |
+| v1 | [MailgunAccountMetricsApi](src/main/java/com/mailgun/api/v1/MailgunAccountMetricsApi.java) | `getMetrics` |
+| v1 | [MailgunAccountWebhooksApi](src/main/java/com/mailgun/api/v1/MailgunAccountWebhooksApi.java) | `getAllWebhooks` |
+| v1 | [MailgunAlertsApi](src/main/java/com/mailgun/api/v1/MailgunAlertsApi.java) | `listAlertEvents` |
+| v1 | [MailgunAnalyticsTagsApi](src/main/java/com/mailgun/api/v1/MailgunAnalyticsTagsApi.java) | `listTags` |
+| v1 | [MailgunDkimSecurityApi](src/main/java/com/mailgun/api/v1/MailgunDkimSecurityApi.java) | `updateRotation` |
+| v1 | [MailgunDomainKeysApi](src/main/java/com/mailgun/api/v1/MailgunDomainKeysApi.java) | `listDomainKeys` |
+| v1 | [MailgunDynamicIpPoolsApi](src/main/java/com/mailgun/api/v1/MailgunDynamicIpPoolsApi.java) | `listDomains` |
+| v1 | [MailgunKeysApi](src/main/java/com/mailgun/api/v1/MailgunKeysApi.java) | `listApiKeys` |
+| v1 | [MailgunLimitsApi](src/main/java/com/mailgun/api/v1/MailgunLimitsApi.java) | `listLimitThresholds` |
+| v1 | [MailgunLogsApi](src/main/java/com/mailgun/api/v1/MailgunLogsApi.java) | `getLogs` |
+| v1 | [MailgunSendAlertsApi](src/main/java/com/mailgun/api/v1/MailgunSendAlertsApi.java) | `listSendAlerts` |
+| v2 | [MailgunBounceClassificationApi](src/main/java/com/mailgun/api/v2/MailgunBounceClassificationApi.java) | `getMetrics` |
+| v2 | [MailgunIpAllowlistApi](src/main/java/com/mailgun/api/v2/MailgunIpAllowlistApi.java) | `getIpAllowlist` |
+| v2 | [MailgunTrackingCertificateApi](src/main/java/com/mailgun/api/v2/MailgunTrackingCertificateApi.java) | `getCertificateStatus` |
+| v3 | [MailgunDynamicIpPoolsApi](src/main/java/com/mailgun/api/v3/MailgunDynamicIpPoolsApi.java) | `enrollDomain` |
+| v3 | [MailgunIpPoolsApi](src/main/java/com/mailgun/api/v3/MailgunIpPoolsApi.java) | `listIpPools` |
+| v3 | [MailgunIpWarmupsApi](src/main/java/com/mailgun/api/v3/MailgunIpWarmupsApi.java) | `listIpWarmups` |
+| v4 | [MailgunAccountTemplatesApi](src/main/java/com/mailgun/api/v4/MailgunAccountTemplatesApi.java) | `getAllTemplates` |
+| v4 | [MailgunDomainKeysApi](src/main/java/com/mailgun/api/v4/MailgunDomainKeysApi.java) | `listDomainKeys` |
+| v5 | [MailgunAccountManagementApi](src/main/java/com/mailgun/api/v5/MailgunAccountManagementApi.java) | `updateAccountSettings` |
+| v5 | [MailgunCustomMessageLimitApi](src/main/java/com/mailgun/api/v5/MailgunCustomMessageLimitApi.java) | `getCustomMessageLimit` |
+| v5 | [MailgunSubaccountsApi](src/main/java/com/mailgun/api/v5/MailgunSubaccountsApi.java) | `getSubaccount` |
+| v5 | [MailgunUsersApi](src/main/java/com/mailgun/api/v5/MailgunUsersApi.java) | `getUsers` |
+
 ## Request examples
 
 - [Methods](#methods)
@@ -336,6 +370,10 @@ More information:
     - [Get domain IP](#Get-domain-IP)
     - [Assign IP to domain](#Assign-IP-to-domain)
     - [Unassign IP from domain](#Unassign-IP-from-domain)
+  - [Account users](#account-users)
+  - [IP allowlist](#ip-allowlist)
+  - [IP pools](#ip-pools)
+  - [IP warmups](#ip-warmups)
   - [Events](#Events)
     - [Set up MailgunEventsApi](#Set-up-MailgunEventsApi)
     - [Get all Events](#Get-all-Events)
@@ -967,6 +1005,61 @@ Unassign an IP from the domain specified.
 ``` 
 More examples - [MailgunIPsIntegrationTest](https://github.com/mailgun/mailgun-java/blob/main/src/test/java/com/mailgun/integration/MailgunIPsIntegrationTest.java)
 
+
+### Account users
+
+List the first 25 administrators. To fetch the next page, increase the last argument
+(the number of users to skip) to 25. Use `getUsers()` to list users without a role filter.
+
+```java
+MailgunUsersApi users = MailgunClient.config(PRIVATE_API_KEY).createApi(MailgunUsersApi.class);
+UsersPageRequest page = UsersPageRequest.withRole(UserRole.ADMIN, 25, 0);
+UsersListResponse admins = users.getUsers(page);
+```
+
+### IP allowlist
+
+Read the IP addresses allowed to access the account. For outbound sending addresses, see [IPs](#ips).
+
+```java
+MailgunIpAllowlistApi allowlist = MailgunClient.config(PRIVATE_API_KEY)
+        .createApi(MailgunIpAllowlistApi.class);
+IpAllowlistResponse entries = allowlist.getIpAllowlist();
+```
+
+### IP pools
+
+List sending IP pools, then use a pool ID from the response to retrieve its details.
+
+```java
+MailgunIpPoolsApi pools = MailgunClient.config(PRIVATE_API_KEY).createApi(MailgunIpPoolsApi.class);
+IpPoolsListResponse availablePools = pools.listIpPools();
+if (!availablePools.getIpPools().isEmpty()) {
+    String poolId = availablePools.getIpPools().get(0).getPoolId();
+    IpPoolDetailsResponse pool = pools.getIpPool(poolId);
+}
+```
+
+### IP warmups
+
+List active warmups and check each IP's current stage. Use `listIpWarmups()` to accept
+the default page size.
+
+```java
+MailgunIpWarmupsApi warmups = MailgunClient.config(PRIVATE_API_KEY)
+        .createApi(MailgunIpWarmupsApi.class);
+IpWarmupsListQuery query = IpWarmupsListQuery.builder().limit("10").build();
+IpWarmupsListResponse active = warmups.listIpWarmups(query);
+for (IpWarmupStatus status : active.getItems()) {
+    System.out.printf("%s is at stage %d%n", status.getIp(), status.getStageNumber());
+}
+```
+
+To inspect a single warmup, pass its IP address to `getIpWarmup`.
+
+```java
+IpWarmupDetails details = warmups.getIpWarmup(IP).getDetails();
+```
 
 ### Events
 
