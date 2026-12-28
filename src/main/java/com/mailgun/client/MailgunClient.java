@@ -3,6 +3,7 @@ package com.mailgun.client;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mailgun.api.MailgunApi;
 import com.mailgun.api.v3.MailgunMessagesApi;
+import com.mailgun.api.v3.MailgunStoreMessagesApi;
 import com.mailgun.enums.MailgunRegion;
 import com.mailgun.form.FormEncoder;
 import com.mailgun.util.ConsoleLogger;
@@ -362,6 +363,16 @@ public class MailgunClient {
          */
         public MailgunMessages createMessages() {
             return new MailgunMessages(createApi(MailgunMessagesApi.class));
+        }
+
+        /**
+         * Use the full stored message URL supplied to {@link MailgunClient#config(String, String)}.
+         * Only use a trusted Mailgun URL because requests include the API key.
+         *
+         * @return synchronous client for retrieving or resending this message
+         */
+        public MailgunStoredMessages createStoredMessages() {
+            return new MailgunStoredMessages(createApiWithAbsoluteUrl(MailgunStoreMessagesApi.class));
         }
 
         public <T extends MailgunApi> T createApi(Class<T> apiType) {

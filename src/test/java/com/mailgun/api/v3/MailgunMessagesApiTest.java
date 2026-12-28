@@ -5,6 +5,7 @@ import com.mailgun.api.MailgunApi;
 import com.mailgun.api.WireMockBaseTest;
 import com.mailgun.client.MailgunClient;
 import com.mailgun.client.MailgunMessages;
+import com.mailgun.client.MailgunStoredMessages;
 import com.mailgun.exception.MailgunApiException;
 import com.mailgun.model.ResponseWithMessage;
 import com.mailgun.model.message.MailgunMimeMessage;
@@ -225,7 +226,8 @@ class MailgunMessagesApiTest extends WireMockBaseTest {
             + "\"X-Mailgun-Template-Name\":\"\","
             + "\"X-Mailgun-Template-Variables\":\"\""
             + "}";
-        stubFor(get(urlPathEqualTo("/" + MailgunApi.getApiVersion().getValue() + "/domains/" + TEST_DOMAIN + "/messages/" + storageKey))
+        String path = "/v3/domains/" + TEST_DOMAIN + "/messages/" + storageKey;
+        stubFor(get(urlPathEqualTo(path))
                 .withHeader("Authorization", equalTo(TestHeadersUtils.getExpectedAuthHeader()))
                 .withHeader("Accept", equalTo("application/json"))
                 .willReturn(aResponse()
@@ -240,5 +242,41 @@ class MailgunMessagesApiTest extends WireMockBaseTest {
         assertEquals("<p>x</p>", result.getBodyHtml());
         assertEquals("t1", result.getXMailgunTag());
         assertEquals(result, messages.getStoredMessage(TEST_DOMAIN, storageKey));
+        assertEquals(result, storedMessages(path).retrieveMessage());
+    }
+
+    @Test
+    void resendStoredMessageUsesAbsoluteUrlAndMultipartRecipient() {
+        String path = "/v3/domains/" + TEST_DOMAIN + "/messages/resend-key";
+        stubFor(post(urlPathEqualTo(path))
+                .withHeader("Authorization", equalTo(TestHeadersUtils.getExpectedAuthHeader()))
+                .withHeader("Accept", equalTo("application/json"))
+                .withHeader("Content-Type", containing("multipart/form-data"))
+                .withRequestBody(containing("name=\"to\""))
+                .withRequestBody(containing(TEST_EMAIL_2))
+                .willReturn(aResponse().withHeader("Content-Type", "application/json")
+                        .withBody(MessageUtils.getMessageResponseJsonString())));
+
+        MessageResponse result = storedMessages(path).resendMessage(TEST_EMAIL_2);
+
+        assertEquals(EMAIL_RESPONSE_ID, result.getId());
+        assertEquals(EMAIL_RESPONSE_MESSAGE, result.getMessage());
+    }
+
+    @Test
+    void storedMessageReportsHttpErrorDetails() {
+        String path = "/v3/domains/" + TEST_DOMAIN + "/messages/expired";
+        stubFor(get(urlPathEqualTo(path))
+                .withHeader("Authorization", equalTo(TestHeadersUtils.getExpectedAuthHeader()))
+                .willReturn(aResponse().withStatus(404).withBody("Message expired")));
+
+        MailgunApiException error = assertThrows(MailgunApiException.class, storedMessages(path)::retrieveMessage);
+
+        assertEquals(404, error.getStatusCode().orElseThrow());
+        assertEquals("Message expired", error.getResponseBody().orElseThrow());
+    }
+
+    private MailgunStoredMessages storedMessages(String path) {
+        return MailgunClient.config(wireMockServer.baseUrl() + path, TEST_API_KEY).createStoredMessages();
     }
 }

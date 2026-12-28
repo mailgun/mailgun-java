@@ -744,6 +744,19 @@ allows you to work with stored messages.
 
 [Mailgun Store Messages documentation](https://documentation.mailgun.com/en/latest/api-sending.html).
 
+Pass the full URL of a stored message as `storedMessageUrl`. Use only a trusted Mailgun
+URL because the client sends your API key with each request. Both operations report
+request failures through `MailgunApiException`.
+
+```java
+var storedMessages = MailgunClient.config(storedMessageUrl, PRIVATE_API_KEY)
+        .createStoredMessages();
+StoreMessageResponse message = storedMessages.retrieveMessage();
+MessageResponse resendResult = storedMessages.resendMessage(EMAIL_TO);
+```
+
+For raw Feign responses or asynchronous resending, use the interface below.
+
 #### Set up MailgunStoreMessagesApi
 ```java
         MailgunStoreMessagesApi mailgunStoreMessagesApi = MailgunClient.config(storedMessageUrl, PRIVATE_API_KEY)

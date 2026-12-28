@@ -8,10 +8,8 @@ import com.mailgun.model.message.Message;
 import com.mailgun.model.message.MessageResponse;
 import com.mailgun.model.message.SendingQueuesResponse;
 import com.mailgun.model.message.StoreMessageResponse;
-import feign.FeignException;
-import feign.RetryableException;
 
-import java.util.function.Supplier;
+import static com.mailgun.client.MailgunRequestExecutor.execute;
 
 /**
  * Synchronous operations for the Mailgun Messages API. Request failures use
@@ -43,18 +41,5 @@ public final class MailgunMessages {
 
     public ResponseWithMessage deleteEnvelopes(String domain) {
         return execute(() -> api.deleteEnvelopes(domain));
-    }
-
-    private <T> T execute(Supplier<T> request) {
-        try {
-            return request.get();
-        } catch (FeignException e) {
-            // Feign stores the HTTP response details in the cause for Retry-After errors.
-            FeignException responseError = e instanceof RetryableException && e.getCause() instanceof FeignException
-                    ? (FeignException) e.getCause()
-                    : e;
-            String body = responseError.responseBody().isPresent() ? responseError.contentUTF8() : null;
-            throw new MailgunApiException(e.status(), responseError.responseHeaders(), body, responseError.getCause());
-        }
     }
 }
